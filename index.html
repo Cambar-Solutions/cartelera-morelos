@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440">
+  <title>Cartelera Cultural Digital — Gobierno del Estado de Morelos</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous"/>
+  <style>
+    /* ── TOKENS ───────────────────────────────────────────── */
+    :root {
+      --color-bosque:   #2e3b2b;
+      --color-verde:    #71785b;
+      --color-vino:     #773357;
+      --color-arena:    #ebeade;
+      --color-piedra:   #f5f4f2;
+      --color-texto:    #2e3b2b;
+      --color-cuerpo:   #5d5e5f;
+      --color-muted:    #86857e;
+      --color-borde:    #e4e3d6;
+      --radius-card:    24px;
+      --radius-btn:     999px;
+      --radius-input:   12px;
+      --shadow-card:    0 2px 16px rgba(46,59,43,0.08);
+      --shadow-lg:      0 8px 32px rgba(46,59,43,0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--color-piedra); color: var(--color-texto); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── TOP BAR ──────────────────────────────────────────── */
+    .top-bar {
+      background: var(--color-arena);
+      border-bottom: 1px solid var(--color-borde);
+      padding: 8px 0; font-size: 12px; color: var(--color-cuerpo);
+    }
+    .top-bar .inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 32px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .top-bar-links { display: flex; }
+    .top-bar-links a {
+      color: var(--color-cuerpo); padding: 2px 12px;
+      border-right: 1px solid var(--color-borde); transition: color .15s;
+    }
+    .top-bar-links a:last-child { border-right: none; }
+    .top-bar-links a:hover { color: var(--color-vino); }
+
+    /* ── NAVBAR ───────────────────────────────────────────── */
+    .navbar {
+      background: #fff;
+      border-bottom: 1px solid var(--color-borde);
+      box-shadow: 0 1px 4px rgba(46,59,43,0.06);
+      position: sticky; top: 0; z-index: 200;
+    }
+    .navbar .inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 32px;
+      display: flex; align-items: center; justify-content: space-between; height: 64px;
+    }
+    .logo-block { display: flex; align-items: center; gap: 12px; }
+    .logo-escudo {
+      width: 46px; height: 46px; background: var(--color-bosque);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 18px;
+    }
+    .logo-text .state { font-size: 10px; color: var(--color-muted); text-transform: uppercase; letter-spacing: .08em; }
+    .logo-text .title { font-size: 17px; font-weight: 800; color: var(--color-bosque); line-height: 1.1; }
+    .logo-text .sub { font-size: 10px; color: var(--color-verde); text-transform: uppercase; letter-spacing: .1em; }
+    .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; }
+    .nav-links a {
+      font-size: 14px; color: var(--color-cuerpo); padding: 6px 14px;
+      border-radius: var(--radius-btn); transition: all .15s;
+    }
+    .nav-links a:hover { background: var(--color-arena); color: var(--color-bosque); }
+    .nav-links a.active { background: var(--color-bosque); color: #fff; font-weight: 600; }
+    .nav-admin {
+      color: var(--color-vino); border: 1.5px solid var(--color-vino);
+      border-radius: var(--radius-btn); padding: 6px 14px; font-size: 13px;
+      display: flex; align-items: center; gap: 6px; transition: all .15s;
+    }
+    .nav-admin:hover { background: var(--color-vino); color: #fff; }
+
+    /* ── HERO ─────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, var(--color-bosque) 0%, #1a2418 60%, #3a2040 100%);
+      padding: 72px 0 64px; text-align: center; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero .inner { max-width: 1200px; margin: 0 auto; padding: 0 32px; position: relative; }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+      border-radius: var(--radius-btn); padding: 5px 18px;
+      font-size: 11px; color: rgba(255,255,255,.8);
+      text-transform: uppercase; letter-spacing: .12em; margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-size: 46px; font-weight: 800; color: #fff;
+      line-height: 1.12; margin-bottom: 14px; max-width: 720px;
+      margin-left: auto; margin-right: auto; letter-spacing: -.02em;
+    }
+    .hero p { font-size: 17px; color: rgba(255,255,255,.7); max-width: 520px; margin: 0 auto 32px; }
+
+    /* Date tabs */
+    .hero-date-tabs {
+      display: inline-flex; background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: var(--radius-btn); padding: 4px; margin-bottom: 28px; gap: 4px;
+    }
+    .hero-date-tab {
+      padding: 9px 22px; border-radius: var(--radius-btn); border: none;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      font-family: 'Inter', sans-serif; background: transparent;
+      color: rgba(255,255,255,.7); transition: all .2s;
+    }
+    .hero-date-tab.active { background: #fff; color: var(--color-bosque); font-weight: 700; }
+    .hero-date-tab:hover:not(.active) { background: rgba(255,255,255,.18); color: #fff; }
+
+    /* Search */
+    .hero-search {
+      display: flex; max-width: 640px; margin: 0 auto 22px;
+      background: #fff; border-radius: var(--radius-input);
+      box-shadow: 0 8px 32px rgba(0,0,0,.24); overflow: hidden;
+    }
+    .hero-search i { padding: 0 16px; color: var(--color-muted); font-size: 15px; display: flex; align-items: center; }
+    .hero-search input {
+      flex: 1; border: none; border-radius: 0; font-size: 15px;
+      padding: 14px 0; background: transparent; width: auto;
+      font-family: 'Inter', sans-serif; color: var(--color-texto);
+    }
+    .hero-search input:focus { outline: none; }
+    .hero-search input::placeholder { color: var(--color-muted); }
+    .btn-primary {
+      background: var(--color-bosque); color: #fff; border: none;
+      padding: 14px 28px; font-size: 14px; font-weight: 700;
+      font-family: 'Inter', sans-serif; cursor: pointer; transition: background .15s;
+      border-radius: 0 var(--radius-input) var(--radius-input) 0;
+    }
+    .btn-primary:hover { background: var(--color-verde); }
+
+    /* Quick chips */
+    .hero-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+    .hero-chip {
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
+      color: rgba(255,255,255,.85); border-radius: var(--radius-btn);
+      padding: 5px 16px; font-size: 12px; cursor: pointer; transition: all .15s;
+    }
+    .hero-chip:hover { background: rgba(255,255,255,.24); color: #fff; }
+
+    /* ── STATS BAR ────────────────────────────────────────── */
+    .stats-bar {
+      background: var(--color-arena);
+      border-bottom: 1px solid var(--color-borde);
+      padding: 22px 0;
+    }
+    .stats-bar .inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 32px;
+      display: flex; justify-content: center;
+    }
+    .stat-item {
+      flex: 1; text-align: center; padding: 0 32px;
+      border-right: 1px solid var(--color-borde);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-item .num { font-size: 28px; font-weight: 800; color: var(--color-bosque); line-height: 1; }
+    .stat-item .lbl { font-size: 11px; color: var(--color-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: .08em; }
+
+    /* ── SHARED SECTION ───────────────────────────────────── */
+    .section { padding: 56px 0; }
+    .section-inner { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+    .section-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px; }
+    .section-eyebrow { font-size: 11px; color: var(--color-muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
+    .section-header h2 { font-size: 26px; font-weight: 800; color: var(--color-bosque); letter-spacing: -.01em; }
+    .view-all { font-size: 13px; color: var(--color-vino); display: flex; align-items: center; gap: 6px; transition: gap .15s; }
+    .view-all:hover { gap: 10px; text-decoration: underline; }
+
+    /* ── CATEGORY GRID ────────────────────────────────────── */
+    .categories-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .cat-card {
+      background: #fff; border-radius: var(--radius-card);
+      border: 1px solid var(--color-borde); box-shadow: var(--shadow-card);
+      padding: 24px 20px; cursor: pointer; transition: all .2s; display: block;
+    }
+    .cat-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); border-color: var(--color-verde); }
+    .cat-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: #e8eedf; display: flex; align-items: center; justify-content: center;
+      color: var(--color-verde); font-size: 18px; margin-bottom: 14px;
+    }
+    .cat-card:hover .cat-icon { background: var(--color-bosque); color: #fff; }
+    .cat-card h3 { font-size: 14px; font-weight: 700; color: var(--color-bosque); margin-bottom: 6px; line-height: 1.3; }
+    .cat-card .cat-count { font-size: 12px; color: var(--color-muted); display: flex; align-items: center; gap: 4px; }
+
+    /* ── EVENT CARDS ──────────────────────────────────────── */
+    .events-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .evt-card {
+      background: #fff; border-radius: var(--radius-card);
+      border: 1px solid var(--color-borde); box-shadow: var(--shadow-card);
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: all .2s; cursor: pointer;
+    }
+    .evt-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+
+    .evt-visual {
+      height: 160px; position: relative; overflow: hidden; flex-shrink: 0;
+      background-size: cover; background-position: center;
+    }
+    .evt-visual::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.55) 0%, rgba(0,0,0,.08) 55%, transparent 100%);
+    }
+    .evt-visual-tag {
+      position: absolute; top: 10px; right: 10px; z-index: 2;
+      background: rgba(0,0,0,.45); backdrop-filter: blur(6px);
+      color: #fff; border-radius: 999px; padding: 3px 10px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    }
+    .evt-visual-icon {
+      position: absolute; bottom: 10px; left: 14px; z-index: 2;
+      color: rgba(255,255,255,.9); font-size: 18px;
+    }
+
+    .evt-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .evt-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: var(--radius-btn);
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    }
+    .badge-vigente { background: #e6f4e9; color: #1a5c2a; }
+    .badge-hoy     { background: #fef3cd; color: #7a4700; }
+    .badge-proximo { background: #e8f0fc; color: #1a3a7c; }
+    .badge-arena   { background: var(--color-arena); color: var(--color-cuerpo); font-size: 10px; }
+
+    .evt-title { font-size: 14px; font-weight: 700; color: var(--color-bosque); line-height: 1.35; }
+    .evt-meta { display: flex; flex-direction: column; gap: 5px; margin-top: auto; }
+    .evt-meta-row { font-size: 12px; color: var(--color-muted); display: flex; align-items: center; gap: 6px; }
+    .evt-meta-row i { color: var(--color-verde); font-size: 11px; width: 12px; text-align: center; }
+    .evt-link {
+      font-size: 12px; font-weight: 600; color: var(--color-vino);
+      display: flex; align-items: center; gap: 5px;
+      padding-top: 10px; border-top: 1px solid var(--color-borde);
+      transition: gap .15s;
+    }
+    .evt-link:hover { gap: 9px; }
+
+    /* ── MAP SECTION ──────────────────────────────────────── */
+    .map-section { background: #fff; padding: 56px 0; }
+    .map-wrap {
+      border-radius: var(--radius-card); overflow: hidden;
+      border: 1px solid var(--color-borde); box-shadow: var(--shadow-card);
+    }
+    .map-header {
+      padding: 16px 22px; border-bottom: 1px solid var(--color-borde);
+      display: flex; align-items: center; justify-content: space-between;
+      background: #fff;
+    }
+    .map-header-l h3 { font-size: 15px; font-weight: 700; color: var(--color-bosque); }
+    .map-header-l p { font-size: 12px; color: var(--color-muted); margin-top: 2px; }
+    .map-legend { display: flex; gap: 16px; }
+    .leg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-cuerpo); }
+    .leg-dot { width: 10px; height: 10px; border-radius: 50%; }
+    #map { height: 420px; }
+
+    /* ── AI BANNER ────────────────────────────────────────── */
+    .ai-banner {
+      background: linear-gradient(90deg, var(--color-vino) 0%, #5a2440 100%);
+      padding: 32px 0;
+    }
+    .ai-banner .inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 32px;
+      display: flex; justify-content: space-between; align-items: center; gap: 32px;
+    }
+    .ai-banner-text { display: flex; align-items: center; gap: 16px; }
+    .ai-icon {
+      width: 48px; height: 48px; background: rgba(255,255,255,.15);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 20px; flex-shrink: 0;
+    }
+    .ai-banner h3 { font-size: 19px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+    .ai-banner p { font-size: 14px; color: rgba(255,255,255,.75); }
+    .btn-white {
+      background: #fff; color: var(--color-vino); border: none;
+      border-radius: var(--radius-btn); padding: 12px 28px;
+      font-size: 14px; font-weight: 700; font-family: 'Inter', sans-serif;
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center;
+      gap: 8px; transition: background .15s;
+    }
+    .btn-white:hover { background: var(--color-arena); }
+
+    /* ── FOOTER ───────────────────────────────────────────── */
+    .site-footer { background: var(--color-bosque); color: rgba(255,255,255,.7); padding: 52px 0 0; font-size: 13px; }
+    .site-footer .inner { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+    .foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+    .foot-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .foot-escudo {
+      width: 36px; height: 36px; background: rgba(255,255,255,.12);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 15px;
+    }
+    .foot-brand-txt .ft { font-size: 16px; font-weight: 800; color: #fff; }
+    .foot-brand-txt .fs { font-size: 10px; color: rgba(255,255,255,.45); text-transform: uppercase; letter-spacing: .1em; }
+    .foot-desc { font-size: 13px; color: rgba(255,255,255,.55); line-height: 1.7; max-width: 280px; }
+    .site-footer h4 { font-size: 13px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 16px; }
+    .site-footer a { color: rgba(255,255,255,.6); display: block; margin-bottom: 9px; font-size: 13px; transition: color .15s; }
+    .site-footer a:hover { color: #fff; }
+    .foot-contact-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+    .foot-contact-row i { color: rgba(255,255,255,.35); font-size: 12px; width: 14px; text-align: center; }
+    .foot-divider { border: none; border-top: 1px solid rgba(255,255,255,.1); margin: 0 0 20px; }
+    .foot-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 0; font-size: 12px; color: rgba(255,255,255,.4);
+    }
+    .foot-bottom-links { display: flex; gap: 20px; }
+    .foot-bottom-links a { color: rgba(255,255,255,.4); font-size: 12px; margin: 0; }
+
+    /* Leaflet popup */
+    .leaflet-popup-content-wrapper { border-radius: 16px !important; box-shadow: var(--shadow-lg) !important; padding: 0 !important; overflow: hidden; }
+    .leaflet-popup-content { margin: 0 !important; min-width: 230px; }
+    .leaflet-popup-tip-container { display: none; }
+    .pop-hdr { padding: 12px 14px; color: #fff; }
+    .pop-type { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin-bottom: 2px; }
+    .pop-name { font-size: 14px; font-weight: 700; }
+    .pop-addr { font-size: 11px; opacity: .7; margin-top: 2px; }
+    .pop-body { padding: 10px 14px; background: #fff; }
+    .pop-count { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--color-muted); margin-bottom: 6px; }
+    .pop-evt { padding: 6px 0; border-bottom: 1px solid var(--color-borde); display: flex; gap: 7px; }
+    .pop-evt:last-child { border-bottom: none; }
+    .pop-dot { width: 5px; height: 5px; border-radius: 50%; background: #22c55e; margin-top: 5px; flex-shrink: 0; }
+    .pop-evt-title { font-size: 12px; font-weight: 600; color: var(--color-bosque); display: block; }
+    .pop-evt-date { font-size: 11px; color: var(--color-muted); }
+    .pop-empty { font-size: 12px; color: var(--color-muted); font-style: italic; padding: 4px 0; }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="inner">
+    <span>Gobierno del Estado de Morelos — Secretaría de Cultura</span>
+    <div class="top-bar-links">
+      <a href="#">Portal Ciudadano</a>
+      <a href="#">Directorio</a>
+      <a href="#">Atención Ciudadana</a>
+      <a href="#">Transparencia</a>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="inner">
+    <a href="#" class="logo-block">
+      <div class="logo-escudo"><i class="fa-solid fa-masks-theater"></i></div>
+      <div class="logo-text">
+        <div class="state">Gobierno del Estado de</div>
+        <div class="title">MORELOS</div>
+        <div class="sub">Cartelera Cultural Digital</div>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#">Inicio</a></li>
+      <li><a href="#" class="active">Cartelera</a></li>
+      <li><a href="#">Lugares</a></li>
+      <li><a href="#">Sugerencias</a></li>
+      <li><a href="#" class="nav-admin"><i class="fa-solid fa-lock" style="font-size:10px;"></i> Admin</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="inner">
+    <div class="hero-eyebrow">
+      <i class="fa-solid fa-star"></i>
+      Cartelera Oficial de Eventos
+    </div>
+    <h1>Cartelera Cultural Digital del Estado de Morelos</h1>
+    <p>Descubre exposiciones, conciertos, teatro, talleres y más eventos culturales en todo el estado</p>
+
+    <!-- DATE TABS -->
+    <div class="hero-date-tabs">
+      <button class="hero-date-tab active" onclick="setTab(this,'hoy')">Hoy</button>
+      <button class="hero-date-tab" onclick="setTab(this,'semana')">Esta semana</button>
+      <button class="hero-date-tab" onclick="setTab(this,'mes')">Este mes</button>
+      <button class="hero-date-tab" onclick="setTab(this,'todo')">Todo</button>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="hero-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" placeholder="Buscar eventos, lugares, artistas...">
+      <button class="btn-primary"><i class="fa-solid fa-search"></i> Buscar</button>
+    </div>
+
+    <!-- QUICK CHIPS -->
+    <div class="hero-chips">
+      <a href="#" class="hero-chip">Museos</a>
+      <a href="#" class="hero-chip">Teatro</a>
+      <a href="#" class="hero-chip">Conciertos</a>
+      <a href="#" class="hero-chip">Exposiciones</a>
+      <a href="#" class="hero-chip">Talleres</a>
+      <a href="#" class="hero-chip">Danza</a>
+      <a href="#" class="hero-chip">Ciencia</a>
+      <a href="#" class="hero-chip">Jardines</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="inner">
+    <div class="stat-item"><div class="num">24</div><div class="lbl">Eventos vigentes</div></div>
+    <div class="stat-item"><div class="num">12</div><div class="lbl">Lugares culturales</div></div>
+    <div class="stat-item"><div class="num">8,432</div><div class="lbl">Consultas este mes</div></div>
+    <div class="stat-item"><div class="num" style="font-size:20px;padding-top:4px;">26/05/2026</div><div class="lbl">Última actualización</div></div>
+  </div>
+</div>
+
+<!-- TYPES / CATEGORIES -->
+<section class="section" style="background:#fff;">
+  <div class="section-inner">
+    <div class="section-header">
+      <div>
+        <p class="section-eyebrow">Explorar por tipo</p>
+        <h2>Tipos de Eventos Culturales</h2>
+      </div>
+      <a href="#" class="view-all">Ver todos los tipos <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="categories-grid">
+      <a href="#" class="cat-card">
+        <div class="cat-icon"><i class="fa-solid fa-landmark"></i></div>
+        <h3>Museos y Exposiciones</h3>
+        <div class="cat-count"><i class="fa-regular fa-calendar"></i> 24 eventos</div>
+      </a>
+      <a href="#" class="cat-card">
+        <div class="cat-icon"><i class="fa-solid fa-masks-theater"></i></div>
+        <h3>Teatro y Danza</h3>
+        <div class="cat-count"><i class="fa-regular fa-calendar"></i> 18 eventos</div>
+      </a>
+      <a href="#" class="cat-card">
+        <div class="cat-icon"><i class="fa-solid fa-music"></i></div>
+        <h3>Conciertos y Música</h3>
+        <div class="cat-count"><i class="fa-regular fa-calendar"></i> 16 eventos</div>
+      </a>
+      <a href="#" class="cat-card">
+        <div class="cat-icon"><i class="fa-solid fa-seedling"></i></div>
+        <h3>Jardines Históricos</h3>
+        <div class="cat-count"><i class="fa-regular fa-calendar"></i> 12 eventos</div>
+      </a>
+      <a href="#" class="cat-card">
+        <div class="cat-icon"><i class="fa-solid fa-palette"></i></div>
+        <h3>Talleres Artísticos</h3>
+        <div class="cat-count"><i class="fa-regular fa-calendar"></i> 30 eventos</div>
+      </a>
+      <a href="#" class="cat-card">
+        <div class="cat-icon"><i class="fa-solid fa-building-columns"></i></div>
+        <h3>Centros Culturales</h3>
+        <div class="cat-count"><i class="fa-regular fa-calendar"></i> 20 eventos</div>
+      </a>
+      <a href="#" class="cat-card">
+        <div class="cat-icon"><i class="fa-solid fa-flask"></i></div>
+        <h3>Ciencia y Tecnología</h3>
+        <div class="cat-count"><i class="fa-regular fa-calendar"></i> 8 eventos</div>
+      </a>
+      <a href="#" class="cat-card">
+        <div class="cat-icon"><i class="fa-solid fa-film"></i></div>
+        <h3>Cine y Audiovisual</h3>
+        <div class="cat-count"><i class="fa-regular fa-calendar"></i> 11 eventos</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS GRID -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-header">
+      <div>
+        <p class="section-eyebrow">Próximas actividades</p>
+        <h2 id="events-title">Eventos en Morelos — Hoy</h2>
+      </div>
+      <a href="#" class="view-all">Ver todos los eventos <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="events-grid" id="events-grid"></div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="map-section">
+  <div class="section-inner">
+    <div class="section-header">
+      <div>
+        <p class="section-eyebrow">Localización</p>
+        <h2>Mapa de Lugares Culturales</h2>
+      </div>
+      <div class="map-legend">
+        <div class="leg"><div class="leg-dot" style="background:#22c55e;"></div> Con eventos</div>
+        <div class="leg"><div class="leg-dot" style="background:#9ca3af;"></div> Sin eventos</div>
+      </div>
+    </div>
+    <div class="map-wrap">
+      <div class="map-header">
+        <div class="map-header-l">
+          <h3>Cuernavaca, Morelos</h3>
+          <p>El número en cada pin indica cuántos eventos vigentes tiene el lugar</p>
+        </div>
+      </div>
+      <div id="map"></div>
+    </div>
+  </div>
+</section>
+
+<!-- AI BANNER -->
+<div class="ai-banner">
+  <div class="inner">
+    <div class="ai-banner-text">
+      <div class="ai-icon"><i class="fa-solid fa-robot"></i></div>
+      <div>
+        <h3>¿No encuentras tu evento?</h3>
+        <p>Usa nuestra IA para descubrir actividades culturales de forma conversacional</p>
+      </div>
+    </div>
+    <a href="#" class="btn-white"><i class="fa-solid fa-comments"></i> Consultar con IA</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="inner">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">
+          <div class="foot-escudo"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="foot-brand-txt">
+            <div class="ft">MORELOS</div>
+            <div class="fs">Cartelera Cultural Digital</div>
+          </div>
+        </div>
+        <p class="foot-desc">Sistema oficial de eventos culturales del Estado Libre y Soberano de Morelos. Secretaría de Cultura.</p>
+      </div>
+      <div>
+        <h4>Cartelera</h4>
+        <a href="#">Eventos vigentes</a>
+        <a href="#">Lugares culturales</a>
+        <a href="#">Tipos de eventos</a>
+        <a href="#">Agenda cultural</a>
+        <a href="#">Artistas en Morelos</a>
+      </div>
+      <div>
+        <h4>Gobierno</h4>
+        <a href="#">Portal Ciudadano</a>
+        <a href="#">Secretaría de Cultura</a>
+        <a href="#">Transparencia</a>
+        <a href="#">Directorio</a>
+        <a href="#">Trámites y Servicios</a>
+      </div>
+      <div>
+        <h4>Contacto</h4>
+        <div class="foot-contact-row"><i class="fa-solid fa-location-dot"></i><span>Av. Morelos Sur, Cuernavaca, Morelos</span></div>
+        <div class="foot-contact-row"><i class="fa-solid fa-phone"></i><span>(777) 329 22-00</span></div>
+        <div class="foot-contact-row"><i class="fa-solid fa-envelope"></i><span>cultura@morelos.gob.mx</span></div>
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <a href="#" style="display:inline-flex;width:30px;height:30px;background:rgba(255,255,255,.1);border-radius:6px;align-items:center;justify-content:center;margin:0;"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="#" style="display:inline-flex;width:30px;height:30px;background:rgba(255,255,255,.1);border-radius:6px;align-items:center;justify-content:center;margin:0;"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="#" style="display:inline-flex;width:30px;height:30px;background:rgba(255,255,255,.1);border-radius:6px;align-items:center;justify-content:center;margin:0;"><i class="fa-brands fa-instagram"></i></a>
+        </div>
+      </div>
+    </div>
+    <hr class="foot-divider">
+    <div class="foot-bottom">
+      <span>© 2026 Gobierno del Estado de Morelos. Todos los derechos reservados.</span>
+      <div class="foot-bottom-links">
+        <a href="#">Aviso de Privacidad</a>
+        <a href="#">Términos de Uso</a>
+        <a href="#">Accesibilidad</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script>
+/* ── DATA ─────────────────────────────────────────────── */
+const events = [
+  { title: 'Exposición: Muralismo Mexicano',    type: 'Museo',     icon: 'fa-landmark',      img: 'https://picsum.photos/seed/mural42/600/320',    status: 'vigente', venue: 'Palacio de Cortés',     date: '26 May – 30 Jun 2026', time: 'Mar–Dom 10:00–18:00' },
+  { title: 'La Casa de Bernarda Alba',          type: 'Teatro',    icon: 'fa-masks-theater', img: 'https://picsum.photos/seed/teatro7/600/320',    status: 'hoy',     venue: 'Teatro Ocampo',         date: '27 May 2026',          time: '20:00 hrs' },
+  { title: 'Concierto de Primavera',            type: 'Concierto', icon: 'fa-music',         img: 'https://picsum.photos/seed/concert9/600/320',   status: 'proximo', venue: 'Jardín Borda',          date: '28 May 2026',          time: '18:00 hrs' },
+  { title: 'Taller de Cerámica Tradicional',   type: 'Taller',    icon: 'fa-palette',       img: 'https://picsum.photos/seed/craft15/600/320',    status: 'vigente', venue: 'Casa de la Cultura',    date: 'Sábados 10:00–13:00',  time: 'Cupo limitado' },
+  { title: 'Festival de Danza Folklórica',      type: 'Danza',     icon: 'fa-music',         img: 'https://picsum.photos/seed/dance33/600/320',    status: 'proximo', venue: 'Jardín Borda',          date: '1 Jun 2026',           time: '17:00 hrs' },
+  { title: 'Show: Universo en Expansión',       type: 'Ciencia',   icon: 'fa-flask',         img: 'https://picsum.photos/seed/space88/600/320',    status: 'vigente', venue: 'Planetario Cuernavaca', date: '28 May – 5 Jun 2026',  time: 'Funciones 11:00 y 16:00' },
+  { title: 'Conferencia: Historia de Morelos',  type: 'Museo',     icon: 'fa-landmark',      img: 'https://picsum.photos/seed/history5/600/320',   status: 'proximo', venue: 'Palacio de Cortés',     date: '30 May 2026',          time: '12:00 hrs · Entrada libre' },
+  { title: 'Pintura Contemporánea',             type: 'Exposición',icon: 'fa-image',         img: 'https://picsum.photos/seed/paint22/600/320',    status: 'vigente', venue: 'Casa de la Cultura',    date: 'Hasta 15 Jun 2026',    time: 'Lun–Vie 9:00–18:00' },
+];
+
+const statusMap = {
+  vigente: { cls: 'badge-vigente', label: 'Vigente' },
+  hoy:     { cls: 'badge-hoy',     label: 'Hoy' },
+  proximo: { cls: 'badge-proximo', label: 'Próximo' },
+};
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ── RENDER EVENTS ────────────────────────────────────── */
+function renderEvents() {
+  const grid = document.getElementById('events-grid');
+  grid.innerHTML = '';
+  events.forEach(e => {
+    const st = statusMap[e.status];
+    const card = document.createElement('div');
+    card.className = 'evt-card';
+    card.innerHTML = `
+      <div class="evt-visual" style="background-image:url('${esc(e.img)}');">
+        <span class="evt-visual-tag">${esc(e.type)}</span>
+        <i class="fa-solid ${esc(e.icon)} evt-visual-icon"></i>
+      </div>
+      <div class="evt-body">
+        <div class="evt-top">
+          <span class="badge ${esc(st.cls)}">${esc(st.label)}</span>
+        </div>
+        <div class="evt-title">${esc(e.title)}</div>
+        <div class="evt-meta">
+          <div class="evt-meta-row"><i class="fa-solid fa-location-dot"></i> ${esc(e.venue)}</div>
+          <div class="evt-meta-row"><i class="fa-regular fa-calendar"></i> ${esc(e.date)}</div>
+          <div class="evt-meta-row"><i class="fa-regular fa-clock"></i> ${esc(e.time)}</div>
+        </div>
+        <a href="#" class="evt-link"><i class="fa-solid fa-arrow-right"></i> Ver evento</a>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+renderEvents();
+
+/* ── DATE TABS ────────────────────────────────────────── */
+const tabLabels = { hoy: 'Hoy', semana: 'Esta semana', mes: 'Este mes', todo: 'Todo' };
+function setTab(btn, key) {
+  document.querySelectorAll('.hero-date-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('events-title').textContent = `Eventos en Morelos — ${tabLabels[key]}`;
+}
+
+/* ── MAP ──────────────────────────────────────────────── */
+const venues = [
+  { name: 'Jardín Borda',          lat: 18.9198, lng: -99.2346, color: '#22c55e', count: 2, type: 'Jardín Histórico', addr: 'Av. Morelos 271, Centro, Cuernavaca',
+    events: [{ title: 'Concierto de Primavera', date: '28 May 2026' }, { title: 'Festival de Danza Folklórica', date: '1 Jun 2026' }] },
+  { name: 'Palacio de Cortés',     lat: 18.9183, lng: -99.2339, color: '#3b82f6', count: 3, type: 'Museo', addr: 'Leyva 100, Centro, Cuernavaca',
+    events: [{ title: 'Muralismo Mexicano', date: '26 May – 30 Jun 2026' }, { title: 'Historia de Morelos', date: '30 May 2026' }, { title: 'Taller de Fotografía', date: '5 Jun 2026' }] },
+  { name: 'Teatro Ocampo',         lat: 18.9207, lng: -99.2365, color: '#a855f7', count: 1, type: 'Teatro', addr: 'Av. Morelos 188, Centro, Cuernavaca',
+    events: [{ title: 'La Casa de Bernarda Alba', date: '27 May 2026' }] },
+  { name: 'Museo Robert Brady',    lat: 18.9194, lng: -99.2327, color: '#9ca3af', count: 0, type: 'Museo', addr: 'Netzahualcóyotl 4, Centro, Cuernavaca', events: [] },
+  { name: 'Casa de la Cultura',    lat: 18.9214, lng: -99.2358, color: '#f59e0b', count: 2, type: 'Centro Cultural', addr: 'Av. Morelos Sur 188, Cuernavaca',
+    events: [{ title: 'Pintura Contemporánea', date: 'Hasta 15 Jun 2026' }, { title: 'Taller de Cerámica', date: 'Sábados 10:00–13:00' }] },
+  { name: 'Planetario Cuernavaca', lat: 18.9162, lng: -99.2295, color: '#06b6d4', count: 1, type: 'Planetario', addr: 'Av. Plan de Ayala 106, Cuernavaca',
+    events: [{ title: 'Universo en Expansión', date: '28 May – 5 Jun 2026' }] },
+];
+
+const map = L.map('map', { zoomControl: true }).setView([18.919, -99.234], 15);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> &copy; CARTO',
+  maxZoom: 19
+}).addTo(map);
+
+venues.forEach(v => {
+  const icon = L.divIcon({
+    className: '',
+    html: `<div style="width:38px;height:38px;border-radius:50%;background:${v.color};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.25);border:3px solid #fff;">${v.count > 0 ? v.count : '–'}</div>`,
+    iconSize: [38,38], iconAnchor: [19,19], popupAnchor: [0,-22]
+  });
+  const pl = v.count !== 1 ? 's' : '';
+  const evRows = v.events.length
+    ? v.events.map(e => `<div class="pop-evt"><div class="pop-dot"></div><div><span class="pop-evt-title">${esc(e.title)}</span><span class="pop-evt-date">📅 ${esc(e.date)}</span></div></div>`).join('')
+    : '<div class="pop-empty">Sin eventos vigentes</div>';
+  const popup = `<div>
+    <div class="pop-hdr" style="background:${v.color};">
+      <div class="pop-type">${esc(v.type)}</div>
+      <div class="pop-name">${esc(v.name)}</div>
+      <div class="pop-addr">📍 ${esc(v.addr)}</div>
+    </div>
+    <div class="pop-body">
+      <div class="pop-count">${esc(String(v.count))} evento${pl} vigente${pl}</div>
+      ${evRows}
+    </div>
+  </div>`;
+  L.marker([v.lat, v.lng], { icon }).addTo(map).bindPopup(popup, { maxWidth: 270, minWidth: 240 });
+});
+</script>
+</body>
+</html>

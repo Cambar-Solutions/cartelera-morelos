@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440">
+  <title>Admin — Cartelera Cultural Digital Morelos</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <style>
+    :root {
+      --color-bosque:  #2e3b2b;
+      --color-verde:   #71785b;
+      --color-vino:    #773357;
+      --color-arena:   #ebeade;
+      --color-piedra:  #f5f4f2;
+      --color-texto:   #2e3b2b;
+      --color-cuerpo:  #5d5e5f;
+      --color-muted:   #86857e;
+      --color-borde:   #e4e3d6;
+      --radius-card:   16px;
+      --radius-btn:    999px;
+      --radius-input:  10px;
+      --shadow-card:   0 2px 16px rgba(46,59,43,0.08);
+      --shadow-lg:     0 8px 32px rgba(46,59,43,0.14);
+      --sidebar-w:     240px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--color-piedra); color: var(--color-texto); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; font-family: 'Inter', sans-serif; }
+
+    /* ── SIDEBAR ─────────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w); background: var(--color-bosque);
+      position: fixed; top: 0; left: 0; bottom: 0;
+      display: flex; flex-direction: column; z-index: 200;
+      overflow-y: auto;
+    }
+    .sb-brand {
+      padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,.08);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sb-escudo {
+      width: 36px; height: 36px; background: rgba(255,255,255,.12);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 15px; flex-shrink: 0;
+    }
+    .sb-brand-txt .sb-title { font-size: 14px; font-weight: 800; color: #fff; }
+    .sb-brand-txt .sb-sub { font-size: 10px; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: .08em; }
+
+    .sb-section { padding: 20px 12px 8px; }
+    .sb-label { font-size: 10px; font-weight: 700; color: rgba(255,255,255,.3); text-transform: uppercase; letter-spacing: .1em; padding: 0 8px; margin-bottom: 6px; }
+    .sb-nav { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+    .sb-nav li a, .sb-nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 500;
+      color: rgba(255,255,255,.6); transition: all .15s; cursor: pointer; border: none; background: none; width: 100%;
+    }
+    .sb-nav li a:hover, .sb-nav-item:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.9); }
+    .sb-nav li a.active, .sb-nav-item.active { background: rgba(255,255,255,.14); color: #fff; font-weight: 600; }
+    .sb-nav li a i, .sb-nav-item i { width: 16px; text-align: center; font-size: 13px; }
+
+    .sb-footer {
+      margin-top: auto; padding: 16px; border-top: 1px solid rgba(255,255,255,.08);
+    }
+    .sb-user { display: flex; align-items: center; gap: 10px; }
+    .sb-avatar {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--color-vino);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .sb-user-info .sb-user-name { font-size: 13px; font-weight: 600; color: #fff; }
+    .sb-user-info .sb-user-role { font-size: 11px; color: rgba(255,255,255,.4); }
+    .sb-logout {
+      margin-left: auto; color: rgba(255,255,255,.35); font-size: 14px;
+      background: none; border: none; padding: 4px; transition: color .15s;
+    }
+    .sb-logout:hover { color: rgba(255,255,255,.7); }
+
+    /* ── ADMIN MAIN ───────────────────────────────────────── */
+    .admin-main { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
+
+    .admin-header {
+      background: #fff; border-bottom: 1px solid var(--color-borde);
+      height: 60px; padding: 0 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .admin-header-left { display: flex; align-items: center; gap: 8px; }
+    .admin-header-left h1 { font-size: 17px; font-weight: 700; color: var(--color-bosque); }
+    .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-muted); }
+    .breadcrumb span { color: var(--color-muted); }
+    .breadcrumb b { color: var(--color-bosque); font-weight: 600; }
+
+    .admin-header-right { display: flex; align-items: center; gap: 12px; }
+    .btn-icon {
+      width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--color-borde);
+      background: #fff; display: flex; align-items: center; justify-content: center;
+      color: var(--color-cuerpo); font-size: 13px; transition: all .15s;
+    }
+    .btn-icon:hover { background: var(--color-arena); color: var(--color-bosque); }
+    .notif-dot { position: relative; }
+    .notif-dot::after {
+      content: ''; width: 7px; height: 7px; background: var(--color-vino);
+      border-radius: 50%; position: absolute; top: 5px; right: 5px;
+      border: 2px solid #fff;
+    }
+
+    .admin-content { flex: 1; padding: 32px; }
+
+    /* ── VIEWS ────────────────────────────────────────────── */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ── STAT CARDS ───────────────────────────────────────── */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card {
+      background: #fff; border-radius: var(--radius-card);
+      border: 1px solid var(--color-borde); box-shadow: var(--shadow-card);
+      padding: 22px 24px; display: flex; align-items: flex-start; justify-content: space-between;
+    }
+    .stat-card-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+    }
+    .stat-card-num { font-size: 28px; font-weight: 800; color: var(--color-bosque); line-height: 1; margin-bottom: 4px; }
+    .stat-card-lbl { font-size: 12px; color: var(--color-muted); text-transform: uppercase; letter-spacing: .06em; }
+    .stat-card-delta { font-size: 11px; font-weight: 600; margin-top: 8px; display: flex; align-items: center; gap: 4px; }
+    .delta-up { color: #16a34a; }
+    .delta-down { color: #dc2626; }
+
+    /* ── GRID 2 COL ───────────────────────────────────────── */
+    .dash-grid { display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
+
+    /* ── CARD BLOCK ───────────────────────────────────────── */
+    .block {
+      background: #fff; border-radius: var(--radius-card);
+      border: 1px solid var(--color-borde); box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .block-header {
+      padding: 16px 22px; border-bottom: 1px solid var(--color-borde);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .block-header h3 { font-size: 14px; font-weight: 700; color: var(--color-bosque); }
+    .block-body { padding: 20px 22px; }
+
+    /* ── TABLE ────────────────────────────────────────────── */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th {
+      text-align: left; font-size: 11px; font-weight: 700; color: var(--color-muted);
+      text-transform: uppercase; letter-spacing: .06em;
+      padding: 11px 14px; background: var(--color-piedra);
+      border-bottom: 1px solid var(--color-borde);
+    }
+    tbody tr { border-bottom: 1px solid var(--color-borde); transition: background .1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--color-piedra); }
+    tbody td { padding: 12px 14px; color: var(--color-cuerpo); vertical-align: middle; }
+    td .td-title { font-weight: 600; color: var(--color-bosque); font-size: 13px; }
+    td .td-sub { font-size: 11px; color: var(--color-muted); margin-top: 2px; }
+
+    .tbl-thumb {
+      width: 52px; height: 36px; border-radius: 8px;
+      object-fit: cover; background: var(--color-arena);
+      display: block;
+    }
+    .tbl-thumb-placeholder {
+      width: 52px; height: 36px; border-radius: 8px;
+      background: var(--color-arena); display: flex; align-items: center; justify-content: center;
+      color: var(--color-muted); font-size: 14px;
+    }
+
+    /* ── BADGES ───────────────────────────────────────────── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: var(--radius-btn);
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    }
+    .badge-vigente { background: #e6f4e9; color: #1a5c2a; }
+    .badge-hoy     { background: #fef3cd; color: #7a4700; }
+    .badge-proximo { background: #e8f0fc; color: #1a3a7c; }
+    .badge-arena   { background: var(--color-arena); color: var(--color-cuerpo); }
+    .badge-draft   { background: #f3f4f6; color: #6b7280; }
+
+    /* ── ACTION BUTTONS ───────────────────────────────────── */
+    .action-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--color-borde);
+      background: #fff; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; color: var(--color-cuerpo); transition: all .15s;
+    }
+    .action-btn:hover { background: var(--color-arena); color: var(--color-bosque); }
+    .action-btn.del:hover { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
+    .action-btn.view-btn:hover { background: #e8f0fc; color: #1a3a7c; border-color: #c7d8f8; }
+    .actions-cell { display: flex; gap: 6px; align-items: center; }
+
+    /* ── TOP BAR (table page) ─────────────────────────────── */
+    .page-toolbar {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; gap: 16px;
+    }
+    .page-title-wrap h2 { font-size: 20px; font-weight: 800; color: var(--color-bosque); }
+    .page-title-wrap p { font-size: 13px; color: var(--color-muted); margin-top: 2px; }
+
+    .toolbar-right { display: flex; gap: 10px; align-items: center; }
+    .search-input-wrap { position: relative; }
+    .search-input-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--color-muted); font-size: 12px; }
+    .search-input {
+      border: 1px solid var(--color-borde); border-radius: var(--radius-btn);
+      background: #fff; padding: 8px 14px 8px 34px; font-size: 13px;
+      color: var(--color-texto); width: 240px; font-family: 'Inter', sans-serif;
+      transition: border-color .15s;
+    }
+    .search-input:focus { outline: none; border-color: var(--color-verde); }
+
+    .filter-select {
+      border: 1px solid var(--color-borde); border-radius: var(--radius-btn);
+      background: #fff; padding: 8px 14px; font-size: 13px;
+      color: var(--color-texto); font-family: 'Inter', sans-serif; cursor: pointer;
+      transition: border-color .15s;
+    }
+    .filter-select:focus { outline: none; border-color: var(--color-verde); }
+
+    .btn-primary {
+      background: var(--color-bosque); color: #fff; border: none;
+      padding: 9px 20px; border-radius: var(--radius-btn); font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 7px; transition: background .15s;
+    }
+    .btn-primary:hover { background: var(--color-verde); }
+    .btn-secondary {
+      background: #fff; color: var(--color-cuerpo); border: 1px solid var(--color-borde);
+      padding: 9px 18px; border-radius: var(--radius-btn); font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 7px; transition: all .15s;
+    }
+    .btn-secondary:hover { background: var(--color-arena); color: var(--color-bosque); }
+    .btn-danger {
+      background: #dc2626; color: #fff; border: none;
+      padding: 9px 18px; border-radius: var(--radius-btn); font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 7px; transition: background .15s;
+    }
+    .btn-danger:hover { background: #b91c1c; }
+
+    /* ── MODAL ────────────────────────────────────────────── */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(46,59,43,0.45); z-index: 500;
+      display: none; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 20px;
+      box-shadow: 0 24px 64px rgba(46,59,43,0.22);
+      width: 100%; max-width: 640px; max-height: 90vh;
+      overflow-y: auto; display: flex; flex-direction: column;
+    }
+    .modal.modal-sm { max-width: 420px; }
+    .modal-header {
+      padding: 22px 28px 18px; border-bottom: 1px solid var(--color-borde);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .modal-header h2 { font-size: 17px; font-weight: 800; color: var(--color-bosque); }
+    .modal-header p { font-size: 13px; color: var(--color-muted); margin-top: 2px; }
+    .modal-close {
+      width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--color-borde);
+      background: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; color: var(--color-muted); transition: all .15s;
+    }
+    .modal-close:hover { background: var(--color-arena); color: var(--color-bosque); }
+    .modal-body { padding: 24px 28px; flex: 1; }
+    .modal-footer {
+      padding: 16px 28px; border-top: 1px solid var(--color-borde);
+      display: flex; gap: 10px; justify-content: flex-end; flex-shrink: 0;
+    }
+
+    /* ── FORM ELEMENTS ────────────────────────────────────── */
+    .form-row { display: grid; gap: 16px; margin-bottom: 16px; }
+    .form-row.cols-2 { grid-template-columns: 1fr 1fr; }
+    .form-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 12px; font-weight: 700; color: var(--color-bosque); text-transform: uppercase; letter-spacing: .06em; }
+    .form-control {
+      border: 1px solid var(--color-borde); border-radius: var(--radius-input);
+      background: #fff; padding: 10px 14px; font-size: 14px;
+      color: var(--color-texto); font-family: 'Inter', sans-serif;
+      transition: border-color .15s; width: 100%;
+    }
+    .form-control:focus { outline: none; border-color: var(--color-verde); box-shadow: 0 0 0 3px rgba(113,120,91,0.12); }
+    textarea.form-control { resize: vertical; min-height: 80px; }
+    .img-preview {
+      width: 100%; height: 120px; border-radius: 10px; object-fit: cover;
+      border: 1px solid var(--color-borde); background: var(--color-arena);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-muted); font-size: 13px; margin-top: 6px; overflow: hidden;
+    }
+    .img-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .form-hint { font-size: 11px; color: var(--color-muted); margin-top: 2px; }
+
+    /* ── DELETE MODAL ─────────────────────────────────────── */
+    .del-icon {
+      width: 56px; height: 56px; background: #fee2e2; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; color: #dc2626; margin-bottom: 16px;
+    }
+    .del-modal-body { text-align: center; padding: 28px; }
+    .del-modal-body h3 { font-size: 17px; font-weight: 800; color: var(--color-bosque); margin-bottom: 8px; }
+    .del-modal-body p { font-size: 14px; color: var(--color-cuerpo); line-height: 1.6; }
+
+    /* ── QUICK ACTIONS ────────────────────────────────────── */
+    .quick-actions { display: flex; flex-direction: column; gap: 10px; }
+    .qa-btn {
+      width: 100%; display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px; border-radius: 12px;
+      border: 1px solid var(--color-borde); background: #fff;
+      font-size: 13px; font-weight: 500; color: var(--color-cuerpo);
+      transition: all .15s; text-align: left;
+    }
+    .qa-btn:hover { background: var(--color-arena); color: var(--color-bosque); border-color: var(--color-verde); }
+    .qa-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
+    }
+
+    /* ── RECENT MINI LIST ─────────────────────────────────── */
+    .recent-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid var(--color-borde);
+    }
+    .recent-row:last-child { border-bottom: none; }
+    .recent-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .recent-info { flex: 1; min-width: 0; }
+    .recent-title { font-size: 13px; font-weight: 600; color: var(--color-bosque); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .recent-meta { font-size: 11px; color: var(--color-muted); margin-top: 2px; }
+
+    /* ── CATEGORIES VIEW ──────────────────────────────────── */
+    .cat-admin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .cat-admin-card {
+      background: #fff; border-radius: 14px; border: 1px solid var(--color-borde);
+      box-shadow: var(--shadow-card); padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .cat-admin-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: #e8eedf; display: flex; align-items: center; justify-content: center;
+      color: var(--color-verde); font-size: 17px;
+    }
+    .cat-admin-name { font-size: 14px; font-weight: 700; color: var(--color-bosque); }
+    .cat-admin-count { font-size: 12px; color: var(--color-muted); }
+    .cat-admin-actions { display: flex; gap: 6px; margin-top: auto; }
+
+    /* ── EMPTY STATE ──────────────────────────────────────── */
+    .empty-state {
+      text-align: center; padding: 60px 20px; color: var(--color-muted);
+    }
+    .empty-state i { font-size: 40px; margin-bottom: 14px; display: block; opacity: .35; }
+    .empty-state p { font-size: 14px; }
+
+    /* ── TOAST ────────────────────────────────────────────── */
+    #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 900; display: flex; flex-direction: column; gap: 10px; }
+    .toast {
+      background: var(--color-bosque); color: #fff; border-radius: 12px;
+      padding: 13px 18px; font-size: 13px; font-weight: 500;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: var(--shadow-lg); animation: slideIn .25s ease;
+      min-width: 260px;
+    }
+    .toast.success { background: #166534; }
+    .toast.error   { background: #991b1b; }
+    .toast i { font-size: 14px; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    /* ── PAGINATION ───────────────────────────────────────── */
+    .pagination {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 22px; border-top: 1px solid var(--color-borde);
+      font-size: 13px; color: var(--color-muted);
+    }
+    .pagination-btns { display: flex; gap: 4px; }
+    .pg-btn {
+      width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--color-borde);
+      background: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 13px; color: var(--color-cuerpo); transition: all .15s;
+    }
+    .pg-btn:hover, .pg-btn.active { background: var(--color-bosque); color: #fff; border-color: var(--color-bosque); }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-escudo"><i class="fa-solid fa-masks-theater"></i></div>
+    <div class="sb-brand-txt">
+      <div class="sb-title">MORELOS</div>
+      <div class="sb-sub">Admin Cultural</div>
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-label">Principal</div>
+    <ul class="sb-nav">
+      <li><a href="#" class="active" onclick="navigate('dashboard',this)"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+      <li><a href="#" onclick="navigate('events',this)"><i class="fa-solid fa-calendar-days"></i> Eventos</a></li>
+      <li><a href="#" onclick="navigate('venues',this)"><i class="fa-solid fa-location-dot"></i> Lugares</a></li>
+      <li><a href="#" onclick="navigate('categories',this)"><i class="fa-solid fa-tags"></i> Categorías</a></li>
+    </ul>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">Sistema</div>
+    <ul class="sb-nav">
+      <li><a href="#" onclick="navigate('users',this)"><i class="fa-solid fa-users"></i> Usuarios</a></li>
+      <li><a href="cartelera-cultural-v2.html" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> Ver sitio público</a></li>
+    </ul>
+  </div>
+
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-avatar">AV</div>
+      <div class="sb-user-info">
+        <div class="sb-user-name">Administrador</div>
+        <div class="sb-user-role">Super admin</div>
+      </div>
+      <button class="sb-logout" title="Cerrar sesión"><i class="fa-solid fa-right-from-bracket"></i></button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="admin-main">
+  <header class="admin-header">
+    <div class="admin-header-left">
+      <div class="breadcrumb" id="breadcrumb">
+        <span>Cartelera</span>
+        <i class="fa-solid fa-chevron-right" style="font-size:9px;"></i>
+        <b id="breadcrumb-current">Dashboard</b>
+      </div>
+    </div>
+    <div class="admin-header-right">
+      <button class="btn-icon notif-dot" title="Notificaciones"><i class="fa-regular fa-bell"></i></button>
+      <button class="btn-icon" title="Configuración"><i class="fa-solid fa-gear"></i></button>
+    </div>
+  </header>
+
+  <div class="admin-content">
+
+    <!-- ── VIEW: DASHBOARD ──────────────────────────────── -->
+    <div id="view-dashboard" class="view active">
+      <div class="page-toolbar" style="margin-bottom:24px;">
+        <div class="page-title-wrap">
+          <h2>Dashboard</h2>
+          <p>Resumen general de la Cartelera Cultural Digital</p>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn-secondary"><i class="fa-solid fa-download"></i> Exportar</button>
+          <button class="btn-primary" onclick="openEventModal(null)"><i class="fa-solid fa-plus"></i> Nuevo evento</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div>
+            <div class="stat-card-num" id="dash-total">8</div>
+            <div class="stat-card-lbl">Eventos totales</div>
+            <div class="stat-card-delta delta-up"><i class="fa-solid fa-arrow-up"></i> +3 este mes</div>
+          </div>
+          <div class="stat-card-icon" style="background:#e8eedf;color:var(--color-verde);"><i class="fa-solid fa-calendar-days"></i></div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-card-num" id="dash-today">1</div>
+            <div class="stat-card-lbl">Eventos hoy</div>
+            <div class="stat-card-delta delta-up"><i class="fa-solid fa-arrow-up"></i> +1 vs. ayer</div>
+          </div>
+          <div class="stat-card-icon" style="background:#fef9c3;color:#b45309;"><i class="fa-solid fa-star"></i></div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-card-num">6</div>
+            <div class="stat-card-lbl">Lugares activos</div>
+            <div class="stat-card-delta" style="color:var(--color-muted);">Sin cambios</div>
+          </div>
+          <div class="stat-card-icon" style="background:#dbeafe;color:#1d4ed8;"><i class="fa-solid fa-location-dot"></i></div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-card-num">8,432</div>
+            <div class="stat-card-lbl">Consultas / mes</div>
+            <div class="stat-card-delta delta-up"><i class="fa-solid fa-arrow-up"></i> +18%</div>
+          </div>
+          <div class="stat-card-icon" style="background:#fce7f3;color:#be185d;"><i class="fa-solid fa-eye"></i></div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="block">
+          <div class="block-header">
+            <h3>Eventos recientes</h3>
+            <button class="btn-secondary" style="font-size:12px;padding:6px 12px;" onclick="navigate('events',null)">Ver todos</button>
+          </div>
+          <div class="tbl-wrap">
+            <table id="dash-recent-table">
+              <thead><tr>
+                <th>Imagen</th>
+                <th>Evento</th>
+                <th>Tipo</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr></thead>
+              <tbody id="dash-recent-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-header"><h3>Acciones rápidas</h3></div>
+          <div class="block-body">
+            <div class="quick-actions">
+              <button class="qa-btn" onclick="openEventModal(null)">
+                <div class="qa-icon" style="background:#e8eedf;color:var(--color-verde);"><i class="fa-solid fa-plus"></i></div>
+                <div><div style="font-weight:600;color:var(--color-bosque);">Nuevo evento</div><div style="font-size:11px;color:var(--color-muted);">Agregar a la cartelera</div></div>
+              </button>
+              <button class="qa-btn" onclick="openVenueModal(null)">
+                <div class="qa-icon" style="background:#dbeafe;color:#1d4ed8;"><i class="fa-solid fa-map-pin"></i></div>
+                <div><div style="font-weight:600;color:var(--color-bosque);">Nuevo lugar</div><div style="font-size:11px;color:var(--color-muted);">Registrar recinto cultural</div></div>
+              </button>
+              <button class="qa-btn" onclick="navigate('events',null)">
+                <div class="qa-icon" style="background:#fce7f3;color:#be185d;"><i class="fa-solid fa-list-check"></i></div>
+                <div><div style="font-weight:600;color:var(--color-bosque);">Gestionar eventos</div><div style="font-size:11px;color:var(--color-muted);">Editar o eliminar</div></div>
+              </button>
+              <button class="qa-btn">
+                <div class="qa-icon" style="background:#fef9c3;color:#b45309;"><i class="fa-solid fa-download"></i></div>
+                <div><div style="font-weight:600;color:var(--color-bosque);">Exportar reporte</div><div style="font-size:11px;color:var(--color-muted);">CSV con todos los eventos</div></div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VIEW: EVENTS ──────────────────────────────────── -->
+    <div id="view-events" class="view">
+      <div class="page-toolbar">
+        <div class="page-title-wrap">
+          <h2>Eventos</h2>
+          <p id="events-count-label">Cargando...</p>
+        </div>
+        <div class="toolbar-right">
+          <div class="search-input-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="search-input" placeholder="Buscar evento..." id="events-search" oninput="renderEventsTable()">
+          </div>
+          <select class="filter-select" id="events-filter-status" onchange="renderEventsTable()">
+            <option value="">Todos los estados</option>
+            <option value="vigente">Vigente</option>
+            <option value="hoy">Hoy</option>
+            <option value="proximo">Próximo</option>
+          </select>
+          <select class="filter-select" id="events-filter-type" onchange="renderEventsTable()">
+            <option value="">Todos los tipos</option>
+            <option value="Museo">Museo</option>
+            <option value="Teatro">Teatro</option>
+            <option value="Concierto">Concierto</option>
+            <option value="Taller">Taller</option>
+            <option value="Danza">Danza</option>
+            <option value="Ciencia">Ciencia</option>
+            <option value="Exposición">Exposición</option>
+          </select>
+          <button class="btn-primary" onclick="openEventModal(null)"><i class="fa-solid fa-plus"></i> Nuevo evento</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>Imagen</th>
+              <th>Título</th>
+              <th>Tipo</th>
+              <th>Lugar</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+              <th style="text-align:right;">Acciones</th>
+            </tr></thead>
+            <tbody id="events-table-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span id="events-page-info"></span>
+          <div class="pagination-btns">
+            <button class="pg-btn" onclick="changePage(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="pg-btn active" id="pg-current">1</button>
+            <button class="pg-btn" onclick="changePage(1)"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VIEW: VENUES ──────────────────────────────────── -->
+    <div id="view-venues" class="view">
+      <div class="page-toolbar">
+        <div class="page-title-wrap">
+          <h2>Lugares Culturales</h2>
+          <p id="venues-count-label">Cargando...</p>
+        </div>
+        <div class="toolbar-right">
+          <div class="search-input-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="search-input" placeholder="Buscar lugar..." id="venues-search" oninput="renderVenuesTable()">
+          </div>
+          <button class="btn-primary" onclick="openVenueModal(null)"><i class="fa-solid fa-plus"></i> Nuevo lugar</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>Lugar</th>
+              <th>Tipo</th>
+              <th>Dirección</th>
+              <th>Eventos activos</th>
+              <th>Coordenadas</th>
+              <th style="text-align:right;">Acciones</th>
+            </tr></thead>
+            <tbody id="venues-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VIEW: CATEGORIES ──────────────────────────────── -->
+    <div id="view-categories" class="view">
+      <div class="page-toolbar">
+        <div class="page-title-wrap">
+          <h2>Categorías</h2>
+          <p>Tipos de eventos culturales</p>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn-primary" onclick="openCatModal(null)"><i class="fa-solid fa-plus"></i> Nueva categoría</button>
+        </div>
+      </div>
+      <div class="cat-admin-grid" id="categories-grid"></div>
+    </div>
+
+    <!-- ── VIEW: USERS ───────────────────────────────────── -->
+    <div id="view-users" class="view">
+      <div class="page-toolbar">
+        <div class="page-title-wrap">
+          <h2>Usuarios</h2>
+          <p>Administradores del sistema</p>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn-primary"><i class="fa-solid fa-plus"></i> Invitar usuario</button>
+        </div>
+      </div>
+      <div class="block">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Último acceso</th><th style="text-align:right;">Acciones</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div class="td-title">Administrador Principal</div><div class="td-sub">Super admin</div></td>
+                <td>admin@morelos.gob.mx</td>
+                <td><span class="badge badge-vigente">Super Admin</span></td>
+                <td>Hoy 09:32</td>
+                <td style="text-align:right;">
+                  <div class="actions-cell" style="justify-content:flex-end;">
+                    <button class="action-btn" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><div class="td-title">Editora Cultural</div></td>
+                <td>editora@morelos.gob.mx</td>
+                <td><span class="badge badge-proximo">Editor</span></td>
+                <td>Ayer 15:41</td>
+                <td style="text-align:right;">
+                  <div class="actions-cell" style="justify-content:flex-end;">
+                    <button class="action-btn" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                    <button class="action-btn del" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /admin-content -->
+</div><!-- /admin-main -->
+
+<!-- ── MODAL: EVENT FORM ─────────────────────────────────── -->
+<div class="modal-backdrop" id="modal-event-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 id="event-modal-title">Nuevo evento</h2>
+        <p id="event-modal-subtitle">Completa la información del evento cultural</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-event-backdrop')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="event-form-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Título del evento</label>
+          <input type="text" class="form-control" id="ef-title" placeholder="Ej. Exposición: Arte Contemporáneo">
+        </div>
+      </div>
+      <div class="form-row cols-3">
+        <div class="form-group">
+          <label>Tipo / Categoría</label>
+          <select class="form-control" id="ef-type">
+            <option>Museo</option><option>Teatro</option><option>Concierto</option>
+            <option>Taller</option><option>Danza</option><option>Ciencia</option>
+            <option>Exposición</option><option>Cine</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Lugar</label>
+          <select class="form-control" id="ef-venue"></select>
+        </div>
+        <div class="form-group">
+          <label>Estado</label>
+          <select class="form-control" id="ef-status">
+            <option value="vigente">Vigente</option>
+            <option value="hoy">Hoy</option>
+            <option value="proximo">Próximo</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Fecha inicio</label>
+          <input type="text" class="form-control" id="ef-date" placeholder="Ej. 26 May 2026">
+        </div>
+        <div class="form-group">
+          <label>Horario</label>
+          <input type="text" class="form-control" id="ef-time" placeholder="Ej. 10:00–18:00 hrs">
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Precio</label>
+          <input type="text" class="form-control" id="ef-price" placeholder="Ej. Entrada libre o $150">
+        </div>
+        <div class="form-group">
+          <label>Cupo / Capacidad</label>
+          <input type="text" class="form-control" id="ef-capacity" placeholder="Ej. 200 personas">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>URL de imagen</label>
+          <input type="text" class="form-control" id="ef-img" placeholder="https://..." oninput="updateImgPreview()">
+          <div class="img-preview" id="ef-img-preview">
+            <span style="display:flex;flex-direction:column;align-items:center;gap:6px;"><i class="fa-regular fa-image" style="font-size:24px;"></i><span>Vista previa</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Descripción</label>
+          <textarea class="form-control" id="ef-desc" placeholder="Descripción del evento..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-event-backdrop')">Cancelar</button>
+      <button class="btn-primary" onclick="saveEvent()"><i class="fa-solid fa-check"></i> Guardar evento</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: VENUE FORM ─────────────────────────────────── -->
+<div class="modal-backdrop" id="modal-venue-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 id="venue-modal-title">Nuevo lugar</h2>
+        <p>Registra un recinto o espacio cultural</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-venue-backdrop')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="venue-form-id">
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Nombre del lugar</label>
+          <input type="text" class="form-control" id="vf-name" placeholder="Ej. Teatro Ocampo">
+        </div>
+        <div class="form-group">
+          <label>Tipo de espacio</label>
+          <select class="form-control" id="vf-type">
+            <option>Museo</option><option>Teatro</option><option>Jardín Histórico</option>
+            <option>Planetario</option><option>Centro Cultural</option><option>Galería</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Dirección completa</label>
+          <input type="text" class="form-control" id="vf-addr" placeholder="Ej. Av. Morelos 188, Centro, Cuernavaca">
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Latitud</label>
+          <input type="number" class="form-control" id="vf-lat" placeholder="18.9207" step="0.0001">
+        </div>
+        <div class="form-group">
+          <label>Longitud</label>
+          <input type="number" class="form-control" id="vf-lng" placeholder="-99.2365" step="0.0001">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Descripción / Notas</label>
+          <textarea class="form-control" id="vf-desc" placeholder="Información adicional del lugar..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-venue-backdrop')">Cancelar</button>
+      <button class="btn-primary" onclick="saveVenue()"><i class="fa-solid fa-check"></i> Guardar lugar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: CATEGORY FORM ──────────────────────────────── -->
+<div class="modal-backdrop" id="modal-cat-backdrop">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div><h2 id="cat-modal-title">Nueva categoría</h2></div>
+      <button class="modal-close" onclick="closeModal('modal-cat-backdrop')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="cat-form-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" class="form-control" id="cf-name" placeholder="Ej. Talleres Artísticos">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Icono (Font Awesome class)</label>
+          <input type="text" class="form-control" id="cf-icon" placeholder="fa-palette">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-cat-backdrop')">Cancelar</button>
+      <button class="btn-primary" onclick="saveCat()"><i class="fa-solid fa-check"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: DELETE CONFIRM ─────────────────────────────── -->
+<div class="modal-backdrop" id="modal-delete-backdrop">
+  <div class="modal modal-sm">
+    <div class="del-modal-body">
+      <div class="del-icon" style="margin:0 auto 16px;"><i class="fa-solid fa-trash"></i></div>
+      <h3>¿Eliminar este registro?</h3>
+      <p id="del-confirm-text">Esta acción no se puede deshacer.</p>
+    </div>
+    <div class="modal-footer" style="justify-content:center;">
+      <button class="btn-secondary" onclick="closeModal('modal-delete-backdrop')">Cancelar</button>
+      <button class="btn-danger" id="del-confirm-btn"><i class="fa-solid fa-trash"></i> Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<script>
+/* ─── DATA ────────────────────────────────────────────────── */
+let events = [
+  { id:1, title:'Exposición: Muralismo Mexicano',   type:'Museo',     icon:'fa-landmark',      img:'https://picsum.photos/seed/mural42/600/320',   status:'vigente', venue:'Palacio de Cortés',     date:'26 May – 30 Jun 2026',  time:'Mar–Dom 10:00–18:00',  price:'Entrada libre', desc:'Gran muestra de los grandes muralistas mexicanos del siglo XX.' },
+  { id:2, title:'La Casa de Bernarda Alba',          type:'Teatro',    icon:'fa-masks-theater', img:'https://picsum.photos/seed/teatro7/600/320',   status:'hoy',     venue:'Teatro Ocampo',         date:'27 May 2026',           time:'20:00 hrs',            price:'$180',          desc:'Obra de Federico García Lorca presentada por la Compañía Nacional de Teatro.' },
+  { id:3, title:'Concierto de Primavera',            type:'Concierto', icon:'fa-music',         img:'https://picsum.photos/seed/concert9/600/320',  status:'proximo', venue:'Jardín Borda',          date:'28 May 2026',           time:'18:00 hrs',            price:'$120',          desc:'Concierto al aire libre con la Orquesta Sinfónica de Morelos.' },
+  { id:4, title:'Taller de Cerámica Tradicional',   type:'Taller',    icon:'fa-palette',       img:'https://picsum.photos/seed/craft15/600/320',   status:'vigente', venue:'Casa de la Cultura',    date:'Sábados 10:00–13:00',  time:'Cupo limitado',        price:'$300/mes',      desc:'Aprende técnicas ancestrales de alfarería morelense.' },
+  { id:5, title:'Festival de Danza Folklórica',      type:'Danza',     icon:'fa-music',         img:'https://picsum.photos/seed/dance33/600/320',   status:'proximo', venue:'Jardín Borda',          date:'1 Jun 2026',            time:'17:00 hrs',            price:'Entrada libre', desc:'Festival con grupos de todo el estado.' },
+  { id:6, title:'Show: Universo en Expansión',       type:'Ciencia',   icon:'fa-flask',         img:'https://picsum.photos/seed/space88/600/320',   status:'vigente', venue:'Planetario Cuernavaca', date:'28 May – 5 Jun 2026',  time:'11:00 y 16:00',        price:'$80',           desc:'Espectáculo de cúpula sobre el cosmos y el universo observable.' },
+  { id:7, title:'Conferencia: Historia de Morelos',  type:'Museo',     icon:'fa-landmark',      img:'https://picsum.photos/seed/history5/600/320',  status:'proximo', venue:'Palacio de Cortés',     date:'30 May 2026',           time:'12:00 hrs',            price:'Entrada libre', desc:'Ciclo de conferencias sobre la historia del estado.' },
+  { id:8, title:'Pintura Contemporánea',             type:'Exposición',icon:'fa-image',         img:'https://picsum.photos/seed/paint22/600/320',   status:'vigente', venue:'Casa de la Cultura',    date:'Hasta 15 Jun 2026',    time:'Lun–Vie 9:00–18:00',  price:'Entrada libre', desc:'Muestra de artistas plásticos contemporáneos de Morelos.' },
+];
+
+let venues = [
+  { id:1, name:'Jardín Borda',          type:'Jardín Histórico',  addr:'Av. Morelos 271, Centro, Cuernavaca',        lat:18.9198, lng:-99.2346, count:2, desc:'Jardín histórico del siglo XVIII.' },
+  { id:2, name:'Palacio de Cortés',     type:'Museo',              addr:'Leyva 100, Centro, Cuernavaca',              lat:18.9183, lng:-99.2339, count:3, desc:'Museo histórico con murales de Diego Rivera.' },
+  { id:3, name:'Teatro Ocampo',         type:'Teatro',             addr:'Av. Morelos 188, Centro, Cuernavaca',        lat:18.9207, lng:-99.2365, count:1, desc:'Principal teatro del estado.' },
+  { id:4, name:'Museo Robert Brady',    type:'Museo',              addr:'Netzahualcóyotl 4, Centro, Cuernavaca',      lat:18.9194, lng:-99.2327, count:0, desc:'Colección de arte internacional.' },
+  { id:5, name:'Casa de la Cultura',    type:'Centro Cultural',    addr:'Av. Morelos Sur 188, Cuernavaca',            lat:18.9214, lng:-99.2358, count:2, desc:'Centro de talleres y exhibiciones.' },
+  { id:6, name:'Planetario Cuernavaca', type:'Planetario',         addr:'Av. Plan de Ayala 106, Cuernavaca',          lat:18.9162, lng:-99.2295, count:1, desc:'Planetario digital de última generación.' },
+];
+
+let categories = [
+  { id:1, name:'Museos y Exposiciones', icon:'fa-landmark',       count:24 },
+  { id:2, name:'Teatro y Danza',        icon:'fa-masks-theater',  count:18 },
+  { id:3, name:'Conciertos y Música',   icon:'fa-music',          count:16 },
+  { id:4, name:'Jardines Históricos',   icon:'fa-seedling',       count:12 },
+  { id:5, name:'Talleres Artísticos',   icon:'fa-palette',        count:30 },
+  { id:6, name:'Centros Culturales',    icon:'fa-building-columns',count:20 },
+  { id:7, name:'Ciencia y Tecnología',  icon:'fa-flask',          count:8  },
+  { id:8, name:'Cine y Audiovisual',    icon:'fa-film',           count:11 },
+];
+
+let nextId = 9;
+let eventsPage = 1;
+const PAGE_SIZE = 6;
+let pendingDeleteFn = null;
+
+const statusMap = {
+  vigente: { cls:'badge-vigente', label:'Vigente' },
+  hoy:     { cls:'badge-hoy',     label:'Hoy' },
+  proximo: { cls:'badge-proximo', label:'Próximo' },
+};
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ─── NAVIGATION ─────────────────────────────────────────── */
+const viewLabels = { dashboard:'Dashboard', events:'Eventos', venues:'Lugares', categories:'Categorías', users:'Usuarios' };
+
+function navigate(key, linkEl) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + key).classList.add('active');
+  document.getElementById('breadcrumb-current').textContent = viewLabels[key] || key;
+
+  document.querySelectorAll('.sb-nav a').forEach(a => a.classList.remove('active'));
+  if (linkEl) linkEl.classList.add('active');
+  else {
+    document.querySelectorAll('.sb-nav a').forEach(a => {
+      if (a.getAttribute('onclick') && a.getAttribute('onclick').includes("'" + key + "'")) a.classList.add('active');
+    });
+  }
+
+  if (key === 'events')     renderEventsTable();
+  if (key === 'venues')     renderVenuesTable();
+  if (key === 'categories') renderCategories();
+  if (key === 'dashboard')  renderDashboard();
+}
+
+/* ─── DASHBOARD ──────────────────────────────────────────── */
+function renderDashboard() {
+  document.getElementById('dash-total').textContent = events.length;
+  const todayCount = events.filter(e => e.status === 'hoy').length;
+  document.getElementById('dash-today').textContent = todayCount;
+
+  const tbody = document.getElementById('dash-recent-body');
+  tbody.innerHTML = '';
+  events.slice(0, 5).forEach(e => {
+    const st = statusMap[e.status];
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="tbl-thumb-placeholder"><i class="fa-solid fa-image"></i></div></td>
+      <td><div class="td-title">${esc(e.title)}</div><div class="td-sub">${esc(e.venue)}</div></td>
+      <td><span class="badge badge-arena">${esc(e.type)}</span></td>
+      <td><span class="badge ${esc(st.cls)}">${esc(st.label)}</span></td>
+      <td>
+        <div class="actions-cell">
+          <button class="action-btn" onclick="openEventModal(${e.id})" title="Editar"><i class="fa-solid fa-pen"></i></button>
+          <button class="action-btn del" onclick="confirmDelete('evento','${esc(e.title)}',()=>deleteEvent(${e.id}))" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+
+  // Load thumbnails async
+  events.slice(0, 5).forEach((e, i) => {
+    const cell = tbody.rows[i]?.cells[0];
+    if (cell && e.img) {
+      const img = document.createElement('img');
+      img.src = e.img;
+      img.className = 'tbl-thumb';
+      img.alt = e.title;
+      cell.innerHTML = '';
+      cell.appendChild(img);
+    }
+  });
+}
+
+/* ─── EVENTS TABLE ───────────────────────────────────────── */
+function getFilteredEvents() {
+  const q   = (document.getElementById('events-search')?.value || '').toLowerCase();
+  const st  = document.getElementById('events-filter-status')?.value || '';
+  const tp  = document.getElementById('events-filter-type')?.value || '';
+  return events.filter(e => {
+    if (q  && !e.title.toLowerCase().includes(q) && !e.venue.toLowerCase().includes(q)) return false;
+    if (st && e.status !== st) return false;
+    if (tp && e.type   !== tp) return false;
+    return true;
+  });
+}
+
+function renderEventsTable() {
+  const filtered = getFilteredEvents();
+  const total    = filtered.length;
+  const pages    = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  eventsPage     = Math.min(eventsPage, pages);
+
+  const start = (eventsPage - 1) * PAGE_SIZE;
+  const slice = filtered.slice(start, start + PAGE_SIZE);
+
+  document.getElementById('events-count-label').textContent = `${total} evento${total !== 1 ? 's' : ''} encontrado${total !== 1 ? 's' : ''}`;
+  document.getElementById('events-page-info').textContent   = `Mostrando ${start + 1}–${Math.min(start + PAGE_SIZE, total)} de ${total}`;
+  document.getElementById('pg-current').textContent         = eventsPage;
+
+  const tbody = document.getElementById('events-table-body');
+  tbody.innerHTML = '';
+
+  if (!slice.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="fa-regular fa-calendar-xmark"></i><p>No se encontraron eventos</p></div></td></tr>`;
+    return;
+  }
+
+  slice.forEach(e => {
+    const st = statusMap[e.status];
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="tbl-thumb-placeholder"><i class="fa-solid fa-image"></i></div></td>
+      <td>
+        <div class="td-title">${esc(e.title)}</div>
+        <div class="td-sub">${esc(e.desc.substring(0,60))}…</div>
+      </td>
+      <td><span class="badge badge-arena">${esc(e.type)}</span></td>
+      <td><div class="td-title">${esc(e.venue)}</div></td>
+      <td><div style="font-size:12px;">${esc(e.date)}</div><div class="td-sub">${esc(e.time)}</div></td>
+      <td><span class="badge ${esc(st.cls)}">${esc(st.label)}</span></td>
+      <td style="text-align:right;">
+        <div class="actions-cell" style="justify-content:flex-end;">
+          <button class="action-btn view-btn" title="Ver"><i class="fa-solid fa-eye"></i></button>
+          <button class="action-btn" onclick="openEventModal(${e.id})" title="Editar"><i class="fa-solid fa-pen"></i></button>
+          <button class="action-btn del" onclick="confirmDelete('evento','${esc(e.title)}',()=>deleteEvent(${e.id}))" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </td>`;
+    tbody.appendChild(tr);
+
+    if (e.img) {
+      const img = document.createElement('img');
+      img.src = e.img; img.className = 'tbl-thumb'; img.alt = e.title;
+      tr.cells[0].innerHTML = ''; tr.cells[0].appendChild(img);
+    }
+  });
+}
+
+function changePage(delta) {
+  const filtered = getFilteredEvents();
+  const pages    = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  eventsPage     = Math.max(1, Math.min(eventsPage + delta, pages));
+  renderEventsTable();
+}
+
+/* ─── VENUES TABLE ───────────────────────────────────────── */
+function renderVenuesTable() {
+  const q = (document.getElementById('venues-search')?.value || '').toLowerCase();
+  const filtered = venues.filter(v => !q || v.name.toLowerCase().includes(q) || v.addr.toLowerCase().includes(q));
+  document.getElementById('venues-count-label').textContent = `${filtered.length} lugar${filtered.length !== 1 ? 'es' : ''} registrado${filtered.length !== 1 ? 's' : ''}`;
+
+  const tbody = document.getElementById('venues-table-body');
+  tbody.innerHTML = '';
+  filtered.forEach(v => {
+    const countCls = v.count > 0 ? 'badge-vigente' : 'badge-arena';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="td-title">${esc(v.name)}</div></td>
+      <td><span class="badge badge-arena">${esc(v.type)}</span></td>
+      <td><div style="font-size:12px;color:var(--color-cuerpo);">${esc(v.addr)}</div></td>
+      <td><span class="badge ${countCls}">${v.count} evento${v.count !== 1 ? 's' : ''}</span></td>
+      <td><div style="font-size:12px;font-family:monospace;">${v.lat.toFixed(4)}, ${v.lng.toFixed(4)}</div></td>
+      <td style="text-align:right;">
+        <div class="actions-cell" style="justify-content:flex-end;">
+          <button class="action-btn" onclick="openVenueModal(${v.id})" title="Editar"><i class="fa-solid fa-pen"></i></button>
+          <button class="action-btn del" onclick="confirmDelete('lugar','${esc(v.name)}',()=>deleteVenue(${v.id}))" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ─── CATEGORIES ─────────────────────────────────────────── */
+function renderCategories() {
+  const grid = document.getElementById('categories-grid');
+  grid.innerHTML = '';
+  categories.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'cat-admin-card';
+    div.innerHTML = `
+      <div class="cat-admin-icon"><i class="fa-solid ${esc(c.icon)}"></i></div>
+      <div>
+        <div class="cat-admin-name">${esc(c.name)}</div>
+        <div class="cat-admin-count">${c.count} eventos</div>
+      </div>
+      <div class="cat-admin-actions">
+        <button class="action-btn" onclick="openCatModal(${c.id})" title="Editar" style="flex:1;width:auto;padding:6px 0;"><i class="fa-solid fa-pen"></i></button>
+        <button class="action-btn del" onclick="confirmDelete('categoría','${esc(c.name)}',()=>deleteCat(${c.id}))" title="Eliminar" style="flex:1;width:auto;padding:6px 0;"><i class="fa-solid fa-trash"></i></button>
+      </div>`;
+    grid.appendChild(div);
+  });
+}
+
+/* ─── EVENT CRUD ─────────────────────────────────────────── */
+function populateVenueSelect(selectedName) {
+  const sel = document.getElementById('ef-venue');
+  sel.innerHTML = '';
+  venues.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v.name; opt.textContent = v.name;
+    if (v.name === selectedName) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function openEventModal(id) {
+  const modal = document.getElementById('modal-event-backdrop');
+  const e = id ? events.find(x => x.id === id) : null;
+  document.getElementById('event-modal-title').textContent = e ? 'Editar evento' : 'Nuevo evento';
+  document.getElementById('event-modal-subtitle').textContent = e ? `Editando: ${e.title}` : 'Completa la información del evento cultural';
+  document.getElementById('event-form-id').value = e ? e.id : '';
+  document.getElementById('ef-title').value  = e?.title  || '';
+  document.getElementById('ef-type').value   = e?.type   || 'Museo';
+  document.getElementById('ef-status').value = e?.status || 'vigente';
+  document.getElementById('ef-date').value   = e?.date   || '';
+  document.getElementById('ef-time').value   = e?.time   || '';
+  document.getElementById('ef-price').value  = e?.price  || '';
+  document.getElementById('ef-capacity').value = e?.capacity || '';
+  document.getElementById('ef-img').value    = e?.img    || '';
+  document.getElementById('ef-desc').value   = e?.desc   || '';
+  populateVenueSelect(e?.venue);
+  updateImgPreview();
+  modal.classList.add('open');
+}
+
+function updateImgPreview() {
+  const url = document.getElementById('ef-img').value.trim();
+  const preview = document.getElementById('ef-img-preview');
+  if (url) {
+    preview.innerHTML = `<img src="${esc(url)}" alt="preview" onerror="this.parentElement.innerHTML='<span style=color:var(--color-muted);font-size:13px;>No se pudo cargar la imagen</span>'">`;
+  } else {
+    preview.innerHTML = `<span style="display:flex;flex-direction:column;align-items:center;gap:6px;"><i class="fa-regular fa-image" style="font-size:24px;"></i><span>Vista previa</span></span>`;
+  }
+}
+
+function saveEvent() {
+  const id    = document.getElementById('event-form-id').value;
+  const title = document.getElementById('ef-title').value.trim();
+  if (!title) { showToast('El título es requerido', 'error'); return; }
+
+  const data = {
+    title,
+    type:     document.getElementById('ef-type').value,
+    venue:    document.getElementById('ef-venue').value,
+    status:   document.getElementById('ef-status').value,
+    date:     document.getElementById('ef-date').value,
+    time:     document.getElementById('ef-time').value,
+    price:    document.getElementById('ef-price').value,
+    capacity: document.getElementById('ef-capacity').value,
+    img:      document.getElementById('ef-img').value,
+    desc:     document.getElementById('ef-desc').value,
+    icon:     'fa-calendar',
+  };
+
+  if (id) {
+    const idx = events.findIndex(e => e.id === parseInt(id));
+    if (idx !== -1) events[idx] = { ...events[idx], ...data };
+    showToast('Evento actualizado correctamente', 'success');
+  } else {
+    events.unshift({ id: nextId++, ...data });
+    showToast('Evento creado correctamente', 'success');
+  }
+
+  closeModal('modal-event-backdrop');
+  renderEventsTable();
+  renderDashboard();
+}
+
+function deleteEvent(id) {
+  events = events.filter(e => e.id !== id);
+  closeModal('modal-delete-backdrop');
+  renderEventsTable();
+  renderDashboard();
+  showToast('Evento eliminado', 'success');
+}
+
+/* ─── VENUE CRUD ─────────────────────────────────────────── */
+function openVenueModal(id) {
+  const v = id ? venues.find(x => x.id === id) : null;
+  document.getElementById('venue-modal-title').textContent = v ? 'Editar lugar' : 'Nuevo lugar';
+  document.getElementById('venue-form-id').value = v ? v.id : '';
+  document.getElementById('vf-name').value = v?.name || '';
+  document.getElementById('vf-type').value = v?.type || 'Museo';
+  document.getElementById('vf-addr').value = v?.addr || '';
+  document.getElementById('vf-lat').value  = v?.lat  || '';
+  document.getElementById('vf-lng').value  = v?.lng  || '';
+  document.getElementById('vf-desc').value = v?.desc || '';
+  document.getElementById('modal-venue-backdrop').classList.add('open');
+}
+
+function saveVenue() {
+  const id   = document.getElementById('venue-form-id').value;
+  const name = document.getElementById('vf-name').value.trim();
+  if (!name) { showToast('El nombre es requerido', 'error'); return; }
+
+  const data = {
+    name,
+    type: document.getElementById('vf-type').value,
+    addr: document.getElementById('vf-addr').value,
+    lat:  parseFloat(document.getElementById('vf-lat').value) || 18.919,
+    lng:  parseFloat(document.getElementById('vf-lng').value) || -99.234,
+    desc: document.getElementById('vf-desc').value,
+    count: 0,
+  };
+
+  if (id) {
+    const idx = venues.findIndex(v => v.id === parseInt(id));
+    if (idx !== -1) venues[idx] = { ...venues[idx], ...data };
+    showToast('Lugar actualizado', 'success');
+  } else {
+    venues.push({ id: nextId++, ...data });
+    showToast('Lugar creado', 'success');
+  }
+
+  closeModal('modal-venue-backdrop');
+  renderVenuesTable();
+}
+
+function deleteVenue(id) {
+  venues = venues.filter(v => v.id !== id);
+  closeModal('modal-delete-backdrop');
+  renderVenuesTable();
+  showToast('Lugar eliminado', 'success');
+}
+
+/* ─── CATEGORY CRUD ──────────────────────────────────────── */
+function openCatModal(id) {
+  const c = id ? categories.find(x => x.id === id) : null;
+  document.getElementById('cat-modal-title').textContent = c ? 'Editar categoría' : 'Nueva categoría';
+  document.getElementById('cat-form-id').value = c ? c.id : '';
+  document.getElementById('cf-name').value = c?.name || '';
+  document.getElementById('cf-icon').value = c?.icon || '';
+  document.getElementById('modal-cat-backdrop').classList.add('open');
+}
+
+function saveCat() {
+  const id   = document.getElementById('cat-form-id').value;
+  const name = document.getElementById('cf-name').value.trim();
+  if (!name) { showToast('El nombre es requerido', 'error'); return; }
+  const data = { name, icon: document.getElementById('cf-icon').value, count: 0 };
+  if (id) {
+    const idx = categories.findIndex(c => c.id === parseInt(id));
+    if (idx !== -1) categories[idx] = { ...categories[idx], ...data };
+  } else {
+    categories.push({ id: nextId++, ...data });
+  }
+  closeModal('modal-cat-backdrop');
+  renderCategories();
+  showToast('Categoría guardada', 'success');
+}
+
+function deleteCat(id) {
+  categories = categories.filter(c => c.id !== id);
+  closeModal('modal-delete-backdrop');
+  renderCategories();
+  showToast('Categoría eliminada', 'success');
+}
+
+/* ─── DELETE CONFIRM ─────────────────────────────────────── */
+function confirmDelete(entity, name, fn) {
+  document.getElementById('del-confirm-text').textContent = `¿Estás seguro de eliminar el ${entity} "${name}"? Esta acción no se puede deshacer.`;
+  document.getElementById('del-confirm-btn').onclick = fn;
+  document.getElementById('modal-delete-backdrop').classList.add('open');
+}
+
+/* ─── MODALS ─────────────────────────────────────────────── */
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-backdrop').forEach(bd => {
+  bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(b => b.classList.remove('open'));
+});
+
+/* ─── TOAST ──────────────────────────────────────────────── */
+function showToast(msg, type = '') {
+  const tc   = document.getElementById('toast-container');
+  const div  = document.createElement('div');
+  const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-xmark' : 'fa-circle-info';
+  div.className = `toast ${type}`;
+  div.innerHTML = `<i class="fa-solid ${icon}"></i> ${esc(msg)}`;
+  tc.appendChild(div);
+  setTimeout(() => div.remove(), 3500);
+}
+
+/* ─── INIT ───────────────────────────────────────────────── */
+renderDashboard();
+</script>
+</body>
+</html>
